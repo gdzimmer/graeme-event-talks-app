@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Day</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #categorySearch {
+            padding: 10px;
+            width: 70%;
+            max-width: 400px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .talk-item {
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+        .talk-item.lunch-break {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            text-align: center;
+            font-weight: bold;
+            justify-content: center;
+            padding: 20px;
+        }
+        .talk-item.hidden {
+            display: none;
+        }
+        .talk-time {
+            font-weight: bold;
+            color: #0056b3;
+            flex-shrink: 0;
+            width: 120px;
+            text-align: right;
+            padding-right: 15px;
+            border-right: 1px solid #dee2e6;
+        }
+        .talk-details {
+            flex-grow: 1;
+        }
+        .talk-title {
+            font-size: 1.3em;
+            color: #0056b3;
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        .talk-speakers {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .talk-category {
+            font-size: 0.9em;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .talk-description {
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tech Talks Day Schedule</h1>
+
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category (e.g., AI, DevOps)">
+        </div>
+
+        <div id="schedule">
+            <!-- Schedule items will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const talksData = [
+            {
+                title: "The Future of AI in Software Development",
+                speakers: ["Dr. Ada Lovelace"],
+                category: ["AI", "Software Engineering", "Future Tech"],
+                duration: 60, // minutes
+                description: "Explore the transformative impact of artificial intelligence on software development practices and tools."
+            },
+            {
+                title: "Modern Web Architectures with Microfrontends",
+                speakers: ["Mr. John Doe"],
+                category: ["Web Development", "Architecture", "Frontend"],
+                duration: 60,
+                description: "A deep dive into building scalable and maintainable web applications using microfrontend patterns."
+            },
+            {
+                title: "DevOps for Dummies: Getting Started with CI/CD",
+                speakers: ["Ms. Jane Smith", "Mr. Bob Johnson"],
+                category: ["DevOps", "CI/CD", "Automation"],
+                duration: 60,
+                description: "An introductory session to Continuous Integration and Continuous Deployment for beginners."
+            },
+            {
+                title: "Secure Coding Practices for Web Applications",
+                speakers: ["Dr. Eva Green"],
+                category: ["Security", "Web Development", "Best Practices"],
+                duration: 60,
+                description: "Learn essential secure coding practices to protect your web applications from common vulnerabilities."
+            },
+            {
+                title: "Data Science with Python: Beyond the Basics",
+                speakers: ["Prof. Alan Turing"],
+                category: ["Data Science", "Python", "Machine Learning"],
+                duration: 60,
+                description: "Move past basic data analysis to advanced techniques and libraries in Python for data science."
+            },
+            {
+                title: "Cloud Native Applications with Kubernetes",
+                speakers: ["Ms. Grace Hopper"],
+                category: ["Cloud", "Kubernetes", "DevOps"],
+                duration: 60,
+                description: "Understand the fundamentals of building and deploying cloud-native applications with Kubernetes."
+            }
+        ];
+
+        const eventStartTime = new Date();
+        eventStartTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+        function formatTime(date) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function generateSchedule(talks) {
+            const schedule = [];
+            let currentTime = new Date(eventStartTime);
+            let talkIndex = 0;
+
+            for (let i = 0; i < talks.length + 1; i++) { // +1 for lunch break
+                if (i === 3) { // Insert lunch after the 3rd talk
+                    const lunchStartTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + 60); // 1 hour lunch
+                    schedule.push({
+                        type: "lunch",
+                        title: "Lunch Break",
+                        startTime: lunchStartTime,
+                        endTime: new Date(currentTime)
+                    });
+                    continue;
+                }
+
+                const currentTalk = talks[talkIndex];
+                if (!currentTalk) break; // Should not happen if loop logic is correct
+
+                const talkStartTime = new Date(currentTime);
+                currentTime.setMinutes(currentTime.getMinutes() + currentTalk.duration);
+                const talkEndTime = new Date(currentTime);
+
+                schedule.push({
+                    type: "talk",
+                    ...currentTalk,
+                    startTime: talkStartTime,
+                    endTime: talkEndTime
+                });
+
+                if (i < talks.length - 1 && i !== 2) { // Add transition unless it's the last talk or before lunch
+                    currentTime.setMinutes(currentTime.getMinutes() + 10); // 10 min transition
+                }
+                talkIndex++;
+            }
+            return schedule;
+        }
+
+        function renderSchedule(scheduleItems, filter = "") {
+            const scheduleDiv = document.getElementById('schedule');
+            scheduleDiv.innerHTML = ''; // Clear previous schedule
+
+            const lowerCaseFilter = filter.toLowerCase();
+
+            scheduleItems.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('talk-item');
+
+                if (item.type === "lunch") {
+                    itemDiv.classList.add('lunch-break');
+                    itemDiv.innerHTML = `
+                        <div class="talk-time">${formatTime(item.startTime)} - ${formatTime(item.endTime)}</div>
+                        <div class="talk-details">${item.title}</div>
+                    `;
+                } else {
+                    const matchesFilter = item.category.some(cat => cat.toLowerCase().includes(lowerCaseFilter));
+                    if (filter && !matchesFilter) {
+                        itemDiv.classList.add('hidden');
+                    }
+
+                    itemDiv.innerHTML = `
+                        <div class="talk-time">${formatTime(item.startTime)} - ${formatTime(item.endTime)}</div>
+                        <div class="talk-details">
+                            <h3 class="talk-title">${item.title}</h3>
+                            <p class="talk-speakers">Speaker(s): ${item.speakers.join(', ')}</p>
+                            <p class="talk-category">Categories: ${item.category.join(', ')}</p>
+                            <p class="talk-description">${item.description}</p>
+                        </div>
+                    `;
+                }
+                scheduleDiv.appendChild(itemDiv);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const fullSchedule = generateSchedule(talksData);
+            renderSchedule(fullSchedule);
+
+            const searchInput = document.getElementById('categorySearch');
+            searchInput.addEventListener('input', (event) => {
+                renderSchedule(fullSchedule, event.target.value);
+            });
+        });
+    </script>
+</body>
+</html>
